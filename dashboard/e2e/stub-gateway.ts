@@ -71,8 +71,13 @@ export interface PermissionScript {
    * @returns True when the stub asks this question for the prompt.
    */
   match: (text: string) => boolean;
-  /** The tool call the question is about. */
-  toolCall: { toolCallId: string; title: string; kind?: string };
+  /** The tool call that needs the permission, with the tool input that the agent sent. */
+  toolCall: {
+    toolCallId: string;
+    title: string;
+    kind?: string;
+    rawInput?: Record<string, unknown>;
+  };
   /** The answers the browser can choose from. */
   options: Array<{ optionId: string; name: string; kind: string }>;
   /**

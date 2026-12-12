@@ -8,6 +8,7 @@
     "check:app": "tsc --noEmit -p tsconfig.json",
     "build": "vite build",
     "dev": "vite",
+    "screenshots": "vitest run --config e2e/screenshots.config.ts",
     "test": "vitest run"
   },
   "dependencies": {

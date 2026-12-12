@@ -32,6 +32,22 @@ opencode can work on the same checkout.
 - **Push notifications.** The browser tells you when a thread needs a decision, even when no tab is open. You can
   install Boxes as a Progressive Web App (PWA).
 
+## Screenshots
+
+| Box list                                                         | Thread                                                        | Terminal                                                          |
+|------------------------------------------------------------------|---------------------------------------------------------------|-------------------------------------------------------------------|
+| <img src="doc/screenshots/box-list.png" alt="Box list" width="250"> | <img src="doc/screenshots/thread.png" alt="Thread" width="250"> | <img src="doc/screenshots/terminal.png" alt="Terminal" width="250"> |
+| The box list shows each box with its threads and status badges.  | The agent asks for permission to run a command.               | The terminal runs a shell in the box.                             |
+
+The review tool shows the Git changes of a file and the comments for the agent.
+
+<img src="doc/screenshots/review.png" alt="Review tool">
+
+| Agent set                                                          | Egress profile                                                          | Credentials                                                          |
+|--------------------------------------------------------------------|-------------------------------------------------------------------------|----------------------------------------------------------------------|
+| <img src="doc/screenshots/agent-set.png" alt="Agent set" width="250"> | <img src="doc/screenshots/egress-profile.png" alt="Egress profile" width="250"> | <img src="doc/screenshots/credentials.png" alt="Credentials" width="250"> |
+| An agent set gives the agents instructions, skills and MCP servers. | An egress profile lists the hosts that the processes in a box can reach. | You enter the credentials on the settings page.                      |
+
 ## Documentation
 
 > [!NOTE]
