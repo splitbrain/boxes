@@ -378,11 +378,54 @@ test('the harness waking the agent starts it talking again, and ends again', () 
 /**
  * The usage_update without a cost, which the Claude adapter sends when a model response starts.
  *
+ * @param over Fields that replace or add to the defaults.
  * @returns The `usage_update` update.
  */
-function cycleStart(): unknown {
-  return update('usage_update', { used: 12_000, size: 200_000 });
+function cycleStart(over: Record<string, unknown> = {}): unknown {
+  return update('usage_update', {
+    used: 12_000,
+    size: 200_000,
+    _meta: { '_claude/model': 'claude-opus-5-6' },
+    ...over,
+  });
 }
+
+/** The usage_update that the Claude adapter sends after it loaded a thread. */
+const CONTEXT_USAGE = cycleStart({ _meta: undefined });
+
+/** The usage_update that the Claude adapter sends when the subscription limits change. */
+const LIMITS = cycleStart({
+  _meta: { '_claude/model': 'claude-opus-5-6', '_claude/rateLimit': { status: 'allowed' } },
+});
+
+test('the context usage of a loaded thread does not start the agent', () => {
+  const { a, changes } = activity();
+  a.observe('t1', CONTEXT_USAGE, 'claude');
+  assert.equal(a.speaking('t1'), false);
+  assert.deepEqual(changes, []);
+});
+
+test('a limit change after the end of a cycle leaves the agent stopped', () => {
+  const { a, pass, changes, settled } = activity();
+  a.begin('t1', 'claude');
+  a.observe('t1', cycleEnd(), 'claude');
+  a.observe('t1', LIMITS, 'claude');
+  assert.equal(a.speaking('t1'), false);
+  pass(SETTLE);
+  assert.deepEqual(settled, ['t1']);
+  assert.deepEqual(changes, [
+    ['t1', true],
+    ['t1', false],
+  ]);
+});
+
+test('a limit change inside a cycle keeps the agent working', () => {
+  const { a, pass } = activity();
+  a.observe('t1', cycleStart(), 'claude');
+  a.observe('t1', LIMITS, 'claude');
+  for (let i = 0; i < 40; i++) pass(QUIET);
+  assert.equal(a.speaking('t1'), true);
+});
 
 test('a prompt keeps the agent working while the model thinks without text', () => {
   const { a, pass, changes, settled } = activity();

@@ -68,7 +68,7 @@ export interface Harness {
   /** Tools that background their work whatever their input says. */
   alwaysBackground: ReadonlySet<string>;
   /**
-   * True when the adapter marks the start and the end of each processing cycle. A `usage_update` without a cost
+   * True when the adapter marks the start and the end of each processing cycle. A `usage_update` of a model response
    * starts a cycle, and one with a cost ends it. Between the two markers, the thread counts as working, also without
    * output.
    */

@@ -165,12 +165,13 @@ export class Activity {
       toolCallId?: string;
       status?: string;
       cost?: unknown;
+      _meta?: Record<string, unknown> | null;
     };
     if (u.sessionUpdate === UPDATE_KIND.usage) {
       // The end of a processing cycle also ends every open tool call.
       if (endsCycle(u)) {
         this.stop(acpThreadId);
-      } else if (harness(harnessId).reportsCycles) {
+      } else if (harness(harnessId).reportsCycles && startsCycle(u)) {
         this.state(acpThreadId).cycle = true;
         this.mark(acpThreadId);
       }
@@ -321,6 +322,20 @@ export class Activity {
     }
     return state;
   }
+}
+
+/**
+ * Checks if a `usage_update` without a cost comes from a model response.
+ *
+ * The adapter also sends such updates while the agent is idle: the context usage after a load names no model, and a
+ * change of the subscription limits carries the limits.
+ *
+ * @param update The `usage_update`.
+ * @returns True when the update shows that a processing cycle runs.
+ */
+function startsCycle(update: { _meta?: Record<string, unknown> | null }): boolean {
+  const meta = update._meta;
+  return Boolean(meta?.['_claude/model']) && !meta?.['_claude/rateLimit'];
 }
 
 /**
